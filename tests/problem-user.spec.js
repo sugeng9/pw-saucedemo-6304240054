@@ -18,11 +18,11 @@ test.describe('problem_user', () => {
     await expect(inventoryPage.cartBadge).toHaveText('1');
   });
 
-   // BUG 2 (4.2.2): gambar produk sama. Terlihat konsisten di chromium,
+  // BUG 2 (4.2.2): gambar produk sama. Terlihat konsisten di chromium,
   // tidak konsisten di firefox, dan tidak terjadi di webkit.
   test('gambar setiap produk berbeda', async ({ loginPage, page, browserName }) => {
     test.skip(browserName === 'firefox', 'Bug gambar tidak konsisten di firefox');
-    test.fail(browserName === 'chromium', 'Bug gambar sama, terlihat di chromium');
+    test.fail(browserName === 'chromium' || browserName === 'webkit', 'Bug gambar sama, terlihat di chromium dan webkit (CI)');
     await loginPage.goto();
     await loginPage.login('problem_user', 'secret_sauce');
     const gambar = await page.locator('.inventory_item_img img').evaluateAll(
