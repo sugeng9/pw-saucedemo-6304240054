@@ -6,6 +6,7 @@ test.describe('Belanja & checkout', () => {
     await inventoryPage.addToCart('Sauce Labs Bike Light');
     await expect(inventoryPage.cartBadge).toHaveText('2');
   });
+
   test('hapus satu produk dari keranjang, badge menjadi 1', async ({ loggedIn, inventoryPage }) => {
     await inventoryPage.addToCart('Sauce Labs Backpack');
     await inventoryPage.addToCart('Sauce Labs Bike Light');
@@ -29,8 +30,7 @@ test.describe('Belanja & checkout', () => {
     await inventoryPage.sortBy('hilo');
     const teks = await inventoryPage.itemPrices.allTextContents();
     const harga = teks.map((t) => parseFloat(t.replace('$', '')));
-    const urut = [...harga].sort((a, b) => b - a);
-    expect(harga).toEqual(urut);
+    expect(harga).toEqual([...harga].sort((a, b) => b - a));
   });
 
   test('checkout end-to-end sampai selesai', async ({
@@ -61,7 +61,6 @@ test.describe('Belanja & checkout', () => {
     await inventoryPage.sortBy('lohi');
     const teks = await inventoryPage.itemPrices.allTextContents();
     const harga = teks.map((t) => parseFloat(t.replace('$', '')));
-    const urut = [...harga].sort((a, b) => a - b);
-    expect(harga).toEqual(urut);
+    expect(harga).toEqual([...harga].sort((a, b) => a - b));
   });
 });

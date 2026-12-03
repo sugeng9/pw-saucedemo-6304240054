@@ -1,7 +1,8 @@
 import { test, expect } from './fixtures.js';
 
 test.describe('problem_user', () => {
-  test('sort Z ke A berfungsi', async ({ loginPage, inventoryPage }) => {
+  // BUG 1 (4.2.1): urutan Z ke A tidak berubah, terjadi di semua browser
+  test.fail('sort Z ke A berfungsi', async ({ loginPage, inventoryPage }) => {
     await loginPage.goto();
     await loginPage.login('problem_user', 'secret_sauce');
     await inventoryPage.sortBy('za');
@@ -9,6 +10,7 @@ test.describe('problem_user', () => {
     expect(nama).toEqual([...nama].sort().reverse());
   });
 
+  // Test ini tidak mengandung bug, jadi tidak diberi test.fail
   test('tambah ke keranjang berfungsi', async ({ loginPage, inventoryPage }) => {
     await loginPage.goto();
     await loginPage.login('problem_user', 'secret_sauce');
@@ -16,7 +18,11 @@ test.describe('problem_user', () => {
     await expect(inventoryPage.cartBadge).toHaveText('1');
   });
 
-  test('gambar setiap produk berbeda', async ({ loginPage, page }) => {
+   // BUG 2 (4.2.2): gambar produk sama. Terlihat konsisten di chromium,
+  // tidak konsisten di firefox, dan tidak terjadi di webkit.
+  test('gambar setiap produk berbeda', async ({ loginPage, page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Bug gambar tidak konsisten di firefox');
+    test.fail(browserName === 'chromium', 'Bug gambar sama, terlihat di chromium');
     await loginPage.goto();
     await loginPage.login('problem_user', 'secret_sauce');
     const gambar = await page.locator('.inventory_item_img img').evaluateAll(
@@ -25,7 +31,8 @@ test.describe('problem_user', () => {
     expect(new Set(gambar).size).toBe(gambar.length);
   });
 
-  test('urutkan harga dari termurah (lohi)', async ({ loginPage, inventoryPage }) => {
+  // BUG 3 (4.2.3): sort harga termurah tidak berfungsi, terjadi di semua browser
+  test.fail('urutkan harga dari termurah (lohi)', async ({ loginPage, inventoryPage }) => {
     await loginPage.goto();
     await loginPage.login('problem_user', 'secret_sauce');
     await inventoryPage.sortBy('lohi');
